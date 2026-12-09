@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.vvp
+sim/out/*.vvp
+synth/out/*.v
+synth/out/*.ys
+.DS_Store

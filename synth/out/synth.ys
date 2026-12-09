@@ -1,0 +1,4 @@
+read_verilog -sv rtl/hb_pwm.v
+synth -flatten -top hb_pwm
+write_verilog synth/out/hb_pwm_gate.v
+stat

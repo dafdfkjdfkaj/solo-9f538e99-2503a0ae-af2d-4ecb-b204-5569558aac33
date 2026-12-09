@@ -1,0 +1,732 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2025  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.56+171 (git sha1 6fdcdd41d, clang++ 18.1.8 -fPIC -O3)
+
+-- Executing script file `synth/out/synth.ys' --
+
+1. Executing Verilog-2005 frontend: rtl/hb_pwm.v
+Parsing SystemVerilog input from `rtl/hb_pwm.v' to AST representation.
+Generating RTLIL representation for module `\hb_pwm'.
+Successfully finished Verilog frontend.
+
+2. Executing SYNTH pass.
+
+2.1. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1.1. Analyzing design hierarchy..
+Top module:  \hb_pwm
+
+2.1.2. Analyzing design hierarchy..
+Top module:  \hb_pwm
+Removed 0 unused modules.
+
+2.2. Executing PROC pass (convert processes to netlists).
+
+2.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+2.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 12 switch rules as full_case in process $proc$rtl/hb_pwm.v:65$3 in module hb_pwm.
+Removed a total of 0 dead cases.
+
+2.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 1 redundant assignment.
+Promoted 5 assignments to connections.
+
+2.2.4. Executing PROC_INIT pass (extract init attributes).
+
+2.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+2.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~14 debug messages>
+
+2.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\hb_pwm.$proc$rtl/hb_pwm.v:203$19'.
+Creating decoders for process `\hb_pwm.$proc$rtl/hb_pwm.v:65$3'.
+     1/9: $0\cycle_cnt[31:0]
+     2/9: $0\n_active[4:0]
+     3/9: $0\n_shadow[4:0]
+     4/9: $0\tick[3:0]
+     5/9: $0\state[1:0]
+     6/9: $0\side[1:0]
+     7/9: $0\off_cnt[1:0]
+     8/9: $0\gl[0:0]
+     9/9: $0\gh[0:0]
+Creating decoders for process `\hb_pwm.$proc$rtl/hb_pwm.v:61$1'.
+
+2.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\hb_pwm.\fsm_state' from process `\hb_pwm.$proc$rtl/hb_pwm.v:203$19'.
+No latch inferred for signal `\hb_pwm.\side_obs' from process `\hb_pwm.$proc$rtl/hb_pwm.v:203$19'.
+No latch inferred for signal `\hb_pwm.\off_cnt_obs' from process `\hb_pwm.$proc$rtl/hb_pwm.v:203$19'.
+No latch inferred for signal `\hb_pwm.\lock_obs' from process `\hb_pwm.$proc$rtl/hb_pwm.v:203$19'.
+No latch inferred for signal `\hb_pwm.\window' from process `\hb_pwm.$proc$rtl/hb_pwm.v:61$1'.
+
+2.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\hb_pwm.\gh' using process `\hb_pwm.$proc$rtl/hb_pwm.v:65$3'.
+  created $dff cell `$procdff$189' with positive edge clock.
+Creating register for signal `\hb_pwm.\gl' using process `\hb_pwm.$proc$rtl/hb_pwm.v:65$3'.
+  created $dff cell `$procdff$190' with positive edge clock.
+Creating register for signal `\hb_pwm.\tick' using process `\hb_pwm.$proc$rtl/hb_pwm.v:65$3'.
+  created $dff cell `$procdff$191' with positive edge clock.
+Creating register for signal `\hb_pwm.\n_active' using process `\hb_pwm.$proc$rtl/hb_pwm.v:65$3'.
+  created $dff cell `$procdff$192' with positive edge clock.
+Creating register for signal `\hb_pwm.\n_shadow' using process `\hb_pwm.$proc$rtl/hb_pwm.v:65$3'.
+  created $dff cell `$procdff$193' with positive edge clock.
+Creating register for signal `\hb_pwm.\cycle_cnt' using process `\hb_pwm.$proc$rtl/hb_pwm.v:65$3'.
+  created $dff cell `$procdff$194' with positive edge clock.
+Creating register for signal `\hb_pwm.\state' using process `\hb_pwm.$proc$rtl/hb_pwm.v:65$3'.
+  created $dff cell `$procdff$195' with positive edge clock.
+Creating register for signal `\hb_pwm.\side' using process `\hb_pwm.$proc$rtl/hb_pwm.v:65$3'.
+  created $dff cell `$procdff$196' with positive edge clock.
+Creating register for signal `\hb_pwm.\off_cnt' using process `\hb_pwm.$proc$rtl/hb_pwm.v:65$3'.
+  created $dff cell `$procdff$197' with positive edge clock.
+
+2.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+2.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `hb_pwm.$proc$rtl/hb_pwm.v:203$19'.
+Found and cleaned up 14 empty switches in `\hb_pwm.$proc$rtl/hb_pwm.v:65$3'.
+Removing empty process `hb_pwm.$proc$rtl/hb_pwm.v:65$3'.
+Removing empty process `hb_pwm.$proc$rtl/hb_pwm.v:61$1'.
+Cleaned up 14 empty switches.
+
+2.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+<suppressed ~7 debug messages>
+
+2.3. Executing FLATTEN pass (flatten design).
+
+2.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+
+2.5. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+Removed 0 unused cells and 67 unused wires.
+<suppressed ~1 debug messages>
+
+2.6. Executing CHECK pass (checking for obvious problems).
+Checking module hb_pwm...
+Found and reported 0 problems.
+
+2.7. Executing OPT pass (performing simple optimizations).
+
+2.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+
+2.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+<suppressed ~39 debug messages>
+Removed a total of 13 cells.
+
+2.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \hb_pwm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~10 debug messages>
+
+2.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \hb_pwm.
+Performed a total of 0 changes.
+
+2.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+<suppressed ~12 debug messages>
+Removed a total of 4 cells.
+
+2.7.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.7.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+Removed 0 unused cells and 17 unused wires.
+<suppressed ~1 debug messages>
+
+2.7.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+
+2.7.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.7.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \hb_pwm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~12 debug messages>
+
+2.7.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \hb_pwm.
+Performed a total of 0 changes.
+
+2.7.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+Removed a total of 0 cells.
+
+2.7.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.7.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+
+2.7.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+
+2.7.16. Finished OPT passes. (There is nothing left to do.)
+
+2.8. Executing FSM pass (extract and optimize FSM).
+
+2.8.1. Executing FSM_DETECT pass (finding FSMs in design).
+Not marking hb_pwm.side as FSM state register:
+    Register is connected to module port.
+    Users of register don't seem to benefit from recoding.
+Not marking hb_pwm.state as FSM state register:
+    Register is connected to module port.
+    Users of register don't seem to benefit from recoding.
+
+2.8.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+
+2.8.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+2.8.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+
+2.8.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+2.8.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+
+2.8.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+2.8.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+
+2.9. Executing OPT pass (performing simple optimizations).
+
+2.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+
+2.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+Removed a total of 0 cells.
+
+2.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \hb_pwm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~12 debug messages>
+
+2.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \hb_pwm.
+Performed a total of 0 changes.
+
+2.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+Removed a total of 0 cells.
+
+2.9.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$197 ($dff) from module hb_pwm (D = $procmux$124_Y, Q = \off_cnt, rval = 2'00).
+Adding EN signal on $auto$ff.cc:266:slice$198 ($sdff) from module hb_pwm (D = $procmux$124_Y, Q = \off_cnt).
+Adding SRST signal on $procdff$196 ($dff) from module hb_pwm (D = $procmux$88_Y, Q = \side, rval = 2'00).
+Adding EN signal on $auto$ff.cc:266:slice$216 ($sdff) from module hb_pwm (D = $procmux$88_Y, Q = \side).
+Adding SRST signal on $procdff$195 ($dff) from module hb_pwm (D = $procmux$54_Y, Q = \state, rval = 2'01).
+Adding EN signal on $auto$ff.cc:266:slice$232 ($sdff) from module hb_pwm (D = $procmux$54_Y, Q = \state).
+Adding SRST signal on $procdff$194 ($dff) from module hb_pwm (D = $procmux$25_Y, Q = \cycle_cnt, rval = 0).
+Adding EN signal on $auto$ff.cc:266:slice$242 ($sdff) from module hb_pwm (D = $add$rtl/hb_pwm.v:108$5_Y, Q = \cycle_cnt).
+Adding SRST signal on $procdff$193 ($dff) from module hb_pwm (D = $procmux$39_Y, Q = \n_shadow, rval = 5'00000).
+Adding SRST signal on $procdff$192 ($dff) from module hb_pwm (D = $procmux$34_Y, Q = \n_active, rval = 5'00000).
+Adding EN signal on $auto$ff.cc:266:slice$249 ($sdff) from module hb_pwm (D = $procmux$39_Y, Q = \n_active).
+Adding SRST signal on $procdff$191 ($dff) from module hb_pwm (D = $procmux$48_Y, Q = \tick, rval = 4'0000).
+Adding EN signal on $auto$ff.cc:266:slice$255 ($sdff) from module hb_pwm (D = $procmux$45_Y, Q = \tick).
+Adding SRST signal on $procdff$190 ($dff) from module hb_pwm (D = $procmux$148_Y, Q = \gl, rval = 1'0).
+Adding SRST signal on $procdff$189 ($dff) from module hb_pwm (D = $procmux$175_Y, Q = \gh, rval = 1'0).
+
+2.9.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+Removed 19 unused cells and 19 unused wires.
+<suppressed ~20 debug messages>
+
+2.9.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+<suppressed ~1 debug messages>
+
+2.9.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.9.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \hb_pwm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~9 debug messages>
+
+2.9.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \hb_pwm.
+Performed a total of 0 changes.
+
+2.9.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+<suppressed ~33 debug messages>
+Removed a total of 11 cells.
+
+2.9.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.9.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+Removed 0 unused cells and 11 unused wires.
+<suppressed ~1 debug messages>
+
+2.9.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+
+2.9.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.9.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \hb_pwm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~10 debug messages>
+
+2.9.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \hb_pwm.
+Performed a total of 0 changes.
+
+2.9.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+Removed a total of 0 cells.
+
+2.9.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.9.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+
+2.9.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+
+2.9.23. Finished OPT passes. (There is nothing left to do.)
+
+2.10. Executing WREDUCE pass (reducing word size of cells).
+Removed top 31 bits (of 32) from port B of cell hb_pwm.$add$rtl/hb_pwm.v:108$5 ($add).
+Removed top 1 bits (of 2) from port B of cell hb_pwm.$eq$rtl/hb_pwm.v:155$11 ($eq).
+Removed top 1 bits (of 2) from port B of cell hb_pwm.$add$rtl/hb_pwm.v:164$14 ($add).
+Removed top 1 bits (of 2) from port B of cell hb_pwm.$procmux$59_CMP0 ($eq).
+
+2.11. Executing PEEPOPT pass (run peephole optimizers).
+
+2.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+
+2.13. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module hb_pwm:
+  creating $macc model for $add$rtl/hb_pwm.v:108$5 ($add).
+  creating $macc model for $add$rtl/hb_pwm.v:112$7 ($add).
+  creating $macc model for $add$rtl/hb_pwm.v:164$14 ($add).
+  creating $alu model for $macc $add$rtl/hb_pwm.v:164$14.
+  creating $alu model for $macc $add$rtl/hb_pwm.v:112$7.
+  creating $alu model for $macc $add$rtl/hb_pwm.v:108$5.
+  creating $alu model for $lt$rtl/hb_pwm.v:62$2 ($lt): new $alu
+  creating $alu cell for $lt$rtl/hb_pwm.v:62$2: $auto$alumacc.cc:495:replace_alu$264
+  creating $alu cell for $add$rtl/hb_pwm.v:108$5: $auto$alumacc.cc:495:replace_alu$269
+  creating $alu cell for $add$rtl/hb_pwm.v:112$7: $auto$alumacc.cc:495:replace_alu$272
+  creating $alu cell for $add$rtl/hb_pwm.v:164$14: $auto$alumacc.cc:495:replace_alu$275
+  created 4 $alu and 0 $macc cells.
+
+2.14. Executing SHARE pass (SAT-based resource sharing).
+
+2.15. Executing OPT pass (performing simple optimizations).
+
+2.15.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+<suppressed ~4 debug messages>
+
+2.15.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+Removed a total of 0 cells.
+
+2.15.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \hb_pwm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~10 debug messages>
+
+2.15.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \hb_pwm.
+Performed a total of 0 changes.
+
+2.15.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+Removed a total of 0 cells.
+
+2.15.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.15.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+2.15.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+
+2.15.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.15.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \hb_pwm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~10 debug messages>
+
+2.15.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \hb_pwm.
+Performed a total of 0 changes.
+
+2.15.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+Removed a total of 0 cells.
+
+2.15.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.15.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+
+2.15.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+
+2.15.16. Finished OPT passes. (There is nothing left to do.)
+
+2.16. Executing MEMORY pass.
+
+2.16.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+2.16.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+2.16.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+2.16.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+2.16.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+2.16.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+
+2.16.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+2.16.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+2.16.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+
+2.16.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+2.17. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+
+2.18. Executing OPT pass (performing simple optimizations).
+
+2.18.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+<suppressed ~22 debug messages>
+
+2.18.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+Removed a total of 0 cells.
+
+2.18.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.18.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+Removed 0 unused cells and 15 unused wires.
+<suppressed ~1 debug messages>
+
+2.18.5. Finished fast OPT passes.
+
+2.19. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+2.20. Executing OPT pass (performing simple optimizations).
+
+2.20.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+
+2.20.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+Removed a total of 0 cells.
+
+2.20.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \hb_pwm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~9 debug messages>
+
+2.20.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \hb_pwm.
+    New ctrl vector for $pmux cell $procmux$124: $procmux$125_CMP
+  Optimizing cells in module \hb_pwm.
+Performed a total of 1 changes.
+
+2.20.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+Removed a total of 0 cells.
+
+2.20.6. Executing OPT_SHARE pass.
+
+2.20.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.20.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+
+2.20.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+
+2.20.10. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.20.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \hb_pwm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~9 debug messages>
+
+2.20.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \hb_pwm.
+Performed a total of 0 changes.
+
+2.20.13. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+Removed a total of 0 cells.
+
+2.20.14. Executing OPT_SHARE pass.
+
+2.20.15. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.20.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+
+2.20.17. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+
+2.20.18. Finished OPT passes. (There is nothing left to do.)
+
+2.21. Executing TECHMAP pass (map to technology primitives).
+
+2.21.1. Executing Verilog-2005 frontend: /home/node/.local/opt/oss-cad-suite/lib/../share/yosys/techmap.v
+Parsing Verilog input from `/home/node/.local/opt/oss-cad-suite/lib/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `\$__div_mod_u'.
+Generating RTLIL representation for module `\$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `\$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Successfully finished Verilog frontend.
+
+2.21.2. Continuing TECHMAP pass.
+Using template $paramod$6a42b6fefed750f8a1c58eab59479d960557103c\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $eq.
+Using template $paramod$32a7b7b86c07519b7537abc18e96f0331f97914d\_90_alu for cells of type $alu.
+Using template $paramod$175e67c02b86e96b1288b9dc100122520d7240d8\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_and.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $reduce_or.
+Using extmapper simplemap for cells of type $ne.
+Using extmapper simplemap for cells of type $sdff.
+Using extmapper simplemap for cells of type $mux.
+Using template $paramod$521ce43182eecb9f60c72393a788160d2c356bf5\_90_pmux for cells of type $pmux.
+Using template $paramod$83dd457849c736323edf2edb15923eb27f99c683\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $and.
+Using template $paramod$c5c783b17ab1d780abfad8cfe6563a0a7b47a3b0\_90_pmux for cells of type $pmux.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $sdffe.
+Using extmapper simplemap for cells of type $xor.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000100000 for cells of type $lcu.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000100 for cells of type $lcu.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000010 for cells of type $lcu.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000101 for cells of type $lcu.
+No more expansions possible.
+<suppressed ~921 debug messages>
+
+2.22. Executing OPT pass (performing simple optimizations).
+
+2.22.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+<suppressed ~296 debug messages>
+
+2.22.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+<suppressed ~39 debug messages>
+Removed a total of 13 cells.
+
+2.22.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.22.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+Removed 46 unused cells and 316 unused wires.
+<suppressed ~47 debug messages>
+
+2.22.5. Finished fast OPT passes.
+
+2.23. Executing ABC pass (technology mapping using ABC).
+
+2.23.1. Extracting gate netlist of module `\hb_pwm' to `<abc-temp-dir>/input.blif'..
+Extracted 213 gates and 275 wires to a netlist network with 60 inputs and 55 outputs.
+
+2.23.1.1. Executing ABC.
+Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + dretime 
+ABC: + map 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.23.1.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       17
+ABC RESULTS:            ANDNOT cells:       53
+ABC RESULTS:               MUX cells:        5
+ABC RESULTS:              NAND cells:       18
+ABC RESULTS:               NOR cells:        4
+ABC RESULTS:               NOT cells:        2
+ABC RESULTS:                OR cells:       27
+ABC RESULTS:             ORNOT cells:       18
+ABC RESULTS:              XNOR cells:       10
+ABC RESULTS:               XOR cells:       28
+ABC RESULTS:        internal signals:      160
+ABC RESULTS:           input signals:       60
+ABC RESULTS:          output signals:       55
+Removing temp directory.
+
+2.24. Executing OPT pass (performing simple optimizations).
+
+2.24.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module hb_pwm.
+
+2.24.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\hb_pwm'.
+<suppressed ~6 debug messages>
+Removed a total of 2 cells.
+
+2.24.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.24.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \hb_pwm..
+Removed 0 unused cells and 206 unused wires.
+<suppressed ~2 debug messages>
+
+2.24.5. Finished fast OPT passes.
+
+2.25. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `hb_pwm'. Setting top module to hb_pwm.
+
+2.25.1. Analyzing design hierarchy..
+Top module:  \hb_pwm
+
+2.25.2. Analyzing design hierarchy..
+Top module:  \hb_pwm
+Removed 0 unused modules.
+
+2.26. Printing statistics.
+
+=== hb_pwm ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      165 wires
+      281 wire bits
+       18 public wires
+       70 public wire bits
+       15 ports
+       64 port bits
+      234 cells
+       53   $_ANDNOT_
+       17   $_AND_
+        5   $_MUX_
+       18   $_NAND_
+        4   $_NOR_
+        2   $_NOT_
+       18   $_ORNOT_
+       25   $_OR_
+        4   $_SDFFE_PP0N_
+       42   $_SDFFE_PP0P_
+        1   $_SDFFE_PP1P_
+        7   $_SDFF_PP0_
+       10   $_XNOR_
+       28   $_XOR_
+
+2.27. Executing CHECK pass (checking for obvious problems).
+Checking module hb_pwm...
+Found and reported 0 problems.
+
+3. Executing Verilog backend.
+
+3.1. Executing BMUXMAP pass.
+
+3.2. Executing DEMUXMAP pass.
+Dumping module `\hb_pwm'.
+
+4. Printing statistics.
+
+=== hb_pwm ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      165 wires
+      281 wire bits
+       18 public wires
+       70 public wire bits
+       15 ports
+       64 port bits
+      234 cells
+       53   $_ANDNOT_
+       17   $_AND_
+        5   $_MUX_
+       18   $_NAND_
+        4   $_NOR_
+        2   $_NOT_
+       18   $_ORNOT_
+       25   $_OR_
+        4   $_SDFFE_PP0N_
+       42   $_SDFFE_PP0P_
+        1   $_SDFFE_PP1P_
+        7   $_SDFF_PP0_
+       10   $_XNOR_
+       28   $_XOR_
+
+End of script. Logfile hash: 29d3d508b9, CPU: user 0.26s system 0.02s, MEM: 19.50 MB peak
+Yosys 0.56+171 (git sha1 6fdcdd41d, clang++ 18.1.8 -fPIC -O3)
+Time spent: 24% 1x abc (0 sec), 17% 26x opt_expr (0 sec), ...
