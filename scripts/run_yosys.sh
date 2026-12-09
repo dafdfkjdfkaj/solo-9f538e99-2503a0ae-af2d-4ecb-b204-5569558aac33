@@ -9,7 +9,9 @@ echo "yosys: $YOSYS ($("$YOSYS" -V))"
 mkdir -p synth/out
 cat > synth/out/synth.ys <<'EOF'
 read_verilog -sv rtl/hb_pwm.v
-synth -flatten -top hb_pwm
+read_verilog -sv rtl/gate_interlock.v
+read_verilog -sv rtl/hb_pwm_safe.v
+synth -flatten -top hb_pwm_safe
 write_verilog synth/out/hb_pwm_gate.v
 stat
 EOF

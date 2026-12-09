@@ -1,12 +1,15 @@
-"""降压电源试验台半桥 PWM 仿真/综合服务。
+"""降压电源试验台半桥 PWM + 门极回读联锁 仿真/综合服务。
 
 接口：
   GET  /health                 健康检查与工具链探测
-  POST /simulate               跑 Icarus Verilog 仿真并回逐拍门极状态
-  POST /synthesize             跑 Yosys 综合并确认无意外锁存器
+  POST /simulate               跑 Icarus Verilog 仿真，回逐拍门极命令、
+                               两路回读与联锁状态（缺失/多出/锁存）
+  POST /synthesize             跑 Yosys 综合 hb_pwm_safe 并确认无锁存器
 
 /simulate 请求里用全局拍编号（每周期 16 拍，beat = 16*cycle + tick）描述
-“哪拍改 N”（n_writes）与“过流从哪拍到哪拍”（oc_intervals，闭区间）。
+“哪拍改 N”（n_writes）、“过流从哪拍到哪拍”（oc_intervals，闭区间）、
+同步复位区间（rst_intervals），以及可选的两路逐拍回读电平 fb_hi/fb_lo；
+不传回读时由测试台用门极延迟一拍的健康链路回声驱动，兼容旧请求。
 """
 from __future__ import annotations
 
@@ -49,6 +52,14 @@ class SimRequest(BaseModel):
     n_writes: list[NWrite] = Field(default_factory=list)
     oc_intervals: list[Interval] = Field(default_factory=list)
     rst_intervals: list[Interval] = Field(default_factory=list)
+    fb_hi: list[int] | None = Field(
+        default=None,
+        description="高侧门极逐拍回读电平（0/1，长度=16*cycles）；"
+                    "缺省走同拍跟随命令的健康链路回读")
+    fb_lo: list[int] | None = Field(
+        default=None,
+        description="低侧门极逐拍回读电平（0/1，长度=16*cycles）；"
+                    "缺省走同拍跟随命令的健康链路回读")
 
 
 @app.get("/health")

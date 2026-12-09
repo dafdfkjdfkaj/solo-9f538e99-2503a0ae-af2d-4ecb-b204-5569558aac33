@@ -14,7 +14,13 @@ import subprocess
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RTL = os.path.join(ROOT, "rtl", "hb_pwm.v")
+RTL_DIR = os.path.join(ROOT, "rtl")
+RTL_FILES = [
+    os.path.join(RTL_DIR, "hb_pwm.v"),
+    os.path.join(RTL_DIR, "gate_interlock.v"),
+    os.path.join(RTL_DIR, "hb_pwm_safe.v"),
+]
+TOP = "hb_pwm_safe"
 
 
 def _tool(name: str) -> str:
@@ -41,10 +47,11 @@ def run_synth() -> dict:
     try:
         script = os.path.join(work, "synth.ys")
         netlist = os.path.join(work, "hb_pwm_gate.v")
+        read_cmds = "\n".join(f"read_verilog -sv {p}" for p in RTL_FILES)
         with open(script, "w") as f:
             f.write("\n".join([
-                f"read_verilog -sv {RTL}",
-                "synth -flatten -top hb_pwm",
+                read_cmds,
+                f"synth -flatten -top {TOP}",
                 f"write_verilog {netlist}",
             ]) + "\n")
         proc = subprocess.run([yosys, "-s", script],
@@ -92,6 +99,8 @@ def run_synth() -> dict:
 
         return {
             "status": "ok",
+            "top": TOP,
+            "rtl_files": [os.path.basename(p) for p in RTL_FILES],
             "toolchain": {"yosys": yosys},
             "latch_cells_in_netlist": sorted(set(latch_cells)),
             "latch_related_log_lines": latch_log_hits,

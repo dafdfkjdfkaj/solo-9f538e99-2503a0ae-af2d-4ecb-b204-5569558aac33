@@ -15,10 +15,14 @@ import subprocess
 import tempfile
 from dataclasses import asdict
 
-from .refmodel import HbPwmModel, TICKS, S_RUN, SIDE_HI, SIDE_LO
+from .refmodel import (HbPwmModel, GateInterlockModel, TICKS, S_RUN,
+                       SIDE_HI, SIDE_LO)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RTL = os.path.join(ROOT, "rtl", "hb_pwm.v")
+RTL_DIR = os.path.join(ROOT, "rtl")
+RTL = os.path.join(RTL_DIR, "hb_pwm.v")
+RTL_SAFE = os.path.join(RTL_DIR, "hb_pwm_safe.v")
+RTL_IL = os.path.join(RTL_DIR, "gate_interlock.v")
 TB = os.path.join(ROOT, "tb", "tb_hb_pwm.v")
 
 
@@ -56,6 +60,35 @@ def _build_stim(total_beats: int, init_n: int, n_writes, oc_intervals,
     return stim
 
 
+def _normalize_readbacks(req: dict, total_beats: int,
+                         rst_intervals) -> tuple[list[int], list[int]]:
+    """取出两路逐拍回读并做规格校验。
+
+    - 缺省（旧请求）：返回空表，测试台按同拍跟随原始命令的健康链路驱动；
+    - 显式给表：长度必须等于总拍数，元素 0/1，首拍与全部复位拍必须为低。
+    """
+    fb_hi = req.get("fb_hi")
+    fb_lo = req.get("fb_lo")
+    if fb_hi is None and fb_lo is None:
+        return [], []
+    if fb_hi is None or fb_lo is None:
+        raise SimError("fb_hi 与 fb_lo 必须同时提供（逐拍 0/1 等长数组）")
+    if len(fb_hi) != total_beats or len(fb_lo) != total_beats:
+        raise SimError(
+            f"回读数组长度必须等于总拍数 {total_beats}："
+            f"fb_hi={len(fb_hi)}, fb_lo={len(fb_lo)}")
+    for name, seq in (("fb_hi", fb_hi), ("fb_lo", fb_lo)):
+        if any(v not in (0, 1) for v in seq):
+            raise SimError(f"{name} 只允许 0/1")
+    rst_beats = {b for iv in rst_intervals
+                 for b in range(iv["start"], iv["end"] + 1)}
+    rst_beats.add(0)                       # 初始拍回读必须为低
+    for b in sorted(rst_beats):
+        if b < total_beats and (fb_hi[b] or fb_lo[b]):
+            raise SimError(f"初始/复位拍 {b} 的回读必须为低")
+    return list(fb_hi), list(fb_lo)
+
+
 def run_simulation(req: dict) -> dict:
     cycles = int(req.get("cycles", 6))
     init_n = int(req.get("init_n", 8))
@@ -77,6 +110,8 @@ def run_simulation(req: dict) -> dict:
         if not (0 <= iv["start"] <= iv["end"] < total_beats):
             raise SimError(f"区间越界或反向: {iv}")
 
+    fb_hi, fb_lo = _normalize_readbacks(req, total_beats, rst_intervals)
+
     work = tempfile.mkdtemp(prefix="hb_sim_")
     try:
         trace_path = os.path.join(work, "trace.csv")
@@ -93,10 +128,20 @@ def run_simulation(req: dict) -> dict:
         for k, iv in enumerate(rst_intervals):
             plus.append(f"+rst{k}={iv['start']}-{iv['end']}")
 
+        # 显式回读表落文件，测试台按全局拍装入（缺省走同拍 echo 健康链路）
+        fb_path = None
+        if fb_hi:
+            fb_path = os.path.join(work, "fb.csv")
+            with open(fb_path, "w") as f:
+                for b, (h, l) in enumerate(zip(fb_hi, fb_lo)):
+                    f.write(f"{b},{h},{l}\n")
+            plus.append(f"+fbfile={fb_path}")
+
         iverilog = _tool("iverilog")
         vvp = _tool("vvp")
         cmp = subprocess.run(
-            [iverilog, "-g2005", "-Wall", "-o", vvp_path, RTL, TB],
+            [iverilog, "-g2012", "-Wall", "-o", vvp_path,
+             RTL, RTL_IL, RTL_SAFE, TB],
             capture_output=True, text=True, cwd=work,
         )
         if cmp.returncode != 0:
@@ -112,10 +157,13 @@ def run_simulation(req: dict) -> dict:
             rows = list(csv.DictReader(f))
         int_fields = ("beat", "tick", "cycle", "gh", "gl", "oc", "rst",
                       "nwe", "ndata", "n_active", "n_shadow", "state",
-                      "side", "offcnt", "lock")
+                      "side", "offcnt", "lock",
+                      "cmd_hi", "cmd_lo", "fb_hi", "fb_lo",
+                      "il_fault", "il_pend", "il_side", "il_dir",
+                      "il_kind", "il_beat", "pend_hi", "pend_lo")
         beats = [{k: int(r[k]) for k in int_fields} for r in rows]
 
-        # ---------- 参考模型：复刻测试台 18 沿上电前言后逐拍比对 ----------
+        # ---------- 参考模型 1：PWM（复刻测试台 18 沿上电前言）----------
         # 复位 1 沿 + 写初始 N 1 沿 + 空走 14 沿（与 TB 显式沿数一致，
         # TB initial 的首个等待沿额外消耗一拍），结束于 pre-tick=15/WAIT，
         # 使 beat0 沿 WAIT->RUN 且 post tick=0
@@ -127,21 +175,50 @@ def run_simulation(req: dict) -> dict:
         stim = _build_stim(len(beats), init_n, n_writes,
                            oc_intervals, rst_intervals)
         mismatches = []
-        compare_fields = ("gh", "gl", "tick", "n_active", "n_shadow",
-                          "state", "side", "offcnt", "lock")
+        pwm_fields = ("tick", "n_active", "n_shadow", "state", "side",
+                      "offcnt", "lock")
+        cmd_mismatches = []
         for b, s in zip(beats, stim):
             exp = model.step(s["rst"], s["oc"], s["n_we"], s["n_data"])
-            for k in compare_fields:
+            for k in pwm_fields:
                 if getattr(exp, k) != b[k]:
                     mismatches.append(
+                        {"beat": b["beat"], "field": k,
+                         "rtl": b[k], "refmodel": getattr(exp, k)})
+            # 联锁前的原始命令必须与 PWM 模型的 gh/gl 一致
+            if exp.gh != b["cmd_hi"] or exp.gl != b["cmd_lo"]:
+                cmd_mismatches.append(
+                    {"beat": b["beat"], "cmd_hi": b["cmd_hi"],
+                     "cmd_lo": b["cmd_lo"], "ref_gh": exp.gh,
+                     "ref_gl": exp.gl})
+
+        # ---------- 参考模型 2：门极回读联锁，逐拍比对 ----------
+        # 联锁采样 hb_pwm 的寄存器输出，命令沿天然延迟一拍；默认健康链路的
+        # 回读再经一级回声寄存器（延迟两拍），显式回读只延迟一拍。模型内部
+        # 用延迟流水线复刻，上电/复位寄存器均为 0，逐拍统一处理即可。
+        il = GateInterlockModel(fb_delay=1 if fb_hi else 2)
+        il_mismatches = []
+        il_fields = ("gh", "gl", "il_fault", "il_pend", "il_side",
+                     "il_dir", "il_kind", "il_beat", "pend_hi", "pend_lo")
+        for b in beats:
+            exp = il.step(b["beat"], b["cmd_hi"], b["cmd_lo"],
+                          b["fb_hi"], b["fb_lo"], b["rst"])
+            for k in il_fields:
+                if getattr(exp, k) != b[k]:
+                    il_mismatches.append(
                         {"beat": b["beat"], "field": k,
                          "rtl": b[k], "refmodel": getattr(exp, k)})
 
         analytics = _analyze(beats, n_writes, oc_intervals)
         analytics["refmodel_mismatches"] = mismatches
+        analytics["cmd_refmodel_mismatches"] = cmd_mismatches
+        analytics["interlock_refmodel_mismatches"] = il_mismatches
+        analytics["interlock"] = _interlock_summary(beats, fb_hi, fb_lo)
 
+        all_mm = mismatches + cmd_mismatches + il_mismatches
         return {
-            "status": "ok" if run.returncode == 0 and not mismatches else "fail",
+            "status": "ok" if run.returncode == 0 and not all_mm else "fail",
+            "readback_source": "request" if fb_hi else "default_echo",
             "toolchain": {
                 "iverilog": iverilog,
                 "vvp": vvp,
@@ -157,11 +234,41 @@ def run_simulation(req: dict) -> dict:
             "beats": beats,
             "gates": [{"beat": b["beat"], "tick": b["tick"],
                        "gh": b["gh"], "gl": b["gl"],
+                       "cmd_hi": b["cmd_hi"], "cmd_lo": b["cmd_lo"],
+                       "fb_hi": b["fb_hi"], "fb_lo": b["fb_lo"],
+                       "il_fault": b["il_fault"],
+                       "il_pend": b["il_pend"],
                        "lock": b["lock"]} for b in beats],
             **analytics,
         }
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def _interlock_summary(beats: list[dict], fb_hi, fb_lo) -> dict:
+    """联锁结果汇总：故障记录、锁存拍、关断拍、回读来源。"""
+    pend_row = next((b for b in beats if b["il_pend"]), None)
+    latch_row = next((b for b in beats if b["il_fault"]), None)
+    fault_record = None
+    if pend_row is not None:
+        fault_record = {
+            "side": "high" if pend_row["il_side"] else "low",
+            "direction": "rise" if pend_row["il_dir"] else "fall",
+            "kind": "extra_readback" if pend_row["il_kind"]
+            else "missing_readback",
+            "beat": pend_row["il_beat"],
+            "detected_beat": pend_row["beat"],
+            "latched_beat": latch_row["beat"] if latch_row else None,
+        }
+    gated_off = [b["beat"] for b in beats
+                 if b["il_fault"] and not (b["gh"] or b["gl"])]
+    return {
+        "fault": latch_row is not None,
+        "fault_record": fault_record,
+        "latched_beat": latch_row["beat"] if latch_row else None,
+        "gated_off_beats": gated_off,
+        "explicit_readback": bool(fb_hi),
+    }
 
 
 def _analyze(beats: list[dict], n_writes, oc_intervals) -> dict:

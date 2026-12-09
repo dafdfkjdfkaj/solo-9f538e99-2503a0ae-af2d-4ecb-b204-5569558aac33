@@ -14,7 +14,8 @@ mkdir -p "$OUT"
 run_case () {
   local name="$1"; shift
   echo "=== case: $name ==="
-  "$IVERILOG" -g2005 -Wall -o "$OUT/$name.vvp" rtl/hb_pwm.v tb/tb_hb_pwm.v
+  "$IVERILOG" -g2012 -Wall -o "$OUT/$name.vvp" \
+      rtl/hb_pwm.v rtl/gate_interlock.v rtl/hb_pwm_safe.v tb/tb_hb_pwm.v
   "$VVP" "$OUT/$name.vvp" "+trace=$OUT/$name.csv" "$@"
 }
 
